@@ -30,6 +30,17 @@ with lib;
     '';
   };
 
+  treesitterSource = mkOption {
+    type = types.enum [ "latest" "nixpkgs" ];
+    default = "latest";
+    description = ''
+      Treesitter parser source strategy.
+      - "latest": Use parsers that match the installed nvim-treesitter's queries
+      - "nixpkgs": Use nixpkgs grammar plugins and nixpkgs' nvim-treesitter, whatever
+        pluginSource is
+    '';
+  };
+
   extraPackages = mkOption {
     type = types.listOf types.package;
     default = [];

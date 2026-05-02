@@ -215,7 +215,12 @@ let
   allPluginSpecs = corePlugins ++ extrasPlugins ++ userPlugins;
 
   # Resolve all plugins using the smart resolver
-  resolvedPlugins = map (pluginLib.resolvePlugin cfg) allPluginSpecs;
+  # nixpkgs' parsers only fit the queries of nixpkgs' nvim-treesitter
+  resolvedPlugins = map (spec:
+    if cfg.treesitterSource == "nixpkgs" && spec.name == "nvim-treesitter/nvim-treesitter"
+    then pkgs.vimPlugins.nvim-treesitter
+    else pluginLib.resolvePlugin cfg spec
+  ) allPluginSpecs;
 
   # Extract the resolved nvim-treesitter plugin for query file linking
   # Must come from the same resolved list to match the parser strategy
@@ -248,15 +253,18 @@ let
   extrasImportSpecs = configLib.extrasImportSpecs enabledExtras;
 
   # Treesitter parsers must match the queries of the installed nvim-treesitter.
-  # - "latest": build parsers from the manifest of LazyVim's pinned nvim-treesitter
-  # - "nixpkgs": nixpkgs' parsers only fit nixpkgs' nvim-treesitter. When
+  # - treesitterSource "nixpkgs": nixpkgs' parsers
+  # - pluginSource "latest": build parsers from the manifest of LazyVim's pinned nvim-treesitter
+  # - pluginSource "nixpkgs": nixpkgs' parsers only fit nixpkgs' nvim-treesitter. When
   #   nvim-treesitter is built from LazyVim's pin instead (nixpkgs' rev differs),
   #   build the parsers from that pin's manifest too.
   treesitterFromNixpkgs =
     resolvedTreesitterPlugin.outPath == pkgs.vimPlugins.nvim-treesitter.outPath;
 
   treesitterGrammars =
-    if cfg.pluginSource == "latest" then
+    if cfg.treesitterSource == "nixpkgs" then
+      treesitterLib.treesitterGrammars automaticTreesitterParsers
+    else if cfg.pluginSource == "latest" then
       treesitterLib.treesitterGrammarsFromSource automaticTreesitterParsers
     else if treesitterFromNixpkgs then
       treesitterLib.treesitterGrammars automaticTreesitterParsers
