@@ -181,10 +181,14 @@ let
 
   # Scan user plugins from configFiles, pinned by its lazy-lock.json (if any).
   # Plugins already provided by LazyVim core or enabled extras keep LazyVim's pin.
+  # Plugins provided by extraPlugins keep the user's package.
   userPlugins = if cfg.enable && cfg.configFiles != null then
     let
       lazyvimNames = map (p: p.name) (corePlugins ++ extrasPlugins);
-      scanned = builtins.filter (p: !(builtins.elem p.name lazyvimNames))
+      extraNames = map (p: p.pname or p.name) cfg.extraPlugins;
+      scanned = builtins.filter (p:
+        !(builtins.elem p.name lazyvimNames)
+        && !(builtins.elem (lib.last (lib.splitString "/" p.name)) extraNames))
         (fileLib.scanUserPlugins cfg.configFiles);
     in
       fileLib.applyLazyLock (fileLib.readLazyLock cfg.configFiles) scanned
@@ -239,10 +243,10 @@ let
       if found != null then found else pkgs.vimPlugins.lazy-nvim;
 
   # Create the dev path with proper symlinks
-  devPath = devPathLib.createDevPath allPluginSpecs resolvedPlugins;
+  devPath = devPathLib.createDevPath allPluginSpecs resolvedPlugins cfg.extraPlugins;
 
   # Generate dev plugin specs for available plugins
-  availableDevSpecs = devPathLib.generateDevPluginSpecs devPathLib allPluginSpecs resolvedPlugins;
+  availableDevSpecs = devPathLib.generateDevPluginSpecs devPathLib allPluginSpecs resolvedPlugins cfg.extraPlugins;
 
   # Generate extras import statements
   extrasImportSpecs = configLib.extrasImportSpecs enabledExtras;
@@ -337,8 +341,8 @@ in {
       # Add all required packages
       extraPackages = cfg.extraPackages ++ systemPackages;
 
-      # Add lazy.nvim as a plugin
-      plugins = [ pkgs.vimPlugins.lazy-nvim ];
+      # Add lazy.nvim and any extra plugins
+      plugins = [ pkgs.vimPlugins.lazy-nvim ] ++ cfg.extraPlugins;
     };
 
     # Link treesitter parsers to the correct data directory

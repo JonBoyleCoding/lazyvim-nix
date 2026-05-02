@@ -35,7 +35,13 @@ let
       end
       -- Keep the repository name as basename; lazy.nvim needs it to load
       -- lazy plugins on require().
-      return "${devPath}/" .. owner .. "--" .. name .. "/" .. name
+      local nested = "${devPath}/" .. owner .. "--" .. name .. "/" .. name
+      if vim.uv.fs_stat(nested) then
+        return nested
+      end
+
+      -- extraPlugins are linked by package name, whatever owner or fork the spec names
+      return "${devPath}/" .. name
     end,
     patterns = {},  -- Don't automatically match, use explicit dev = true
     fallback = false,
