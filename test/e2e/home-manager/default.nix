@@ -145,6 +145,11 @@ let
       extras.lang.nix.enable = true;
       extras.lang.python.enable = true;
     };
+
+    # Parsers and nvim-treesitter from nixpkgs while other plugins stay pinned to their sources.
+    treesitter-nixpkgs = {
+      treesitterSource = "nixpkgs";
+    };
   };
 in
 lib.mapAttrs' (name: cfg: lib.nameValuePair "e2e-${name}" (mkCheck name cfg)) profiles
