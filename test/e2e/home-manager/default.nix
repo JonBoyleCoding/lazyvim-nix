@@ -93,6 +93,11 @@ let
     # Out-of-the-box setup: no options besides enable.
     default = { };
 
+    # A user-provided plugin package added through extraPlugins.
+    extra-plugins = {
+      extraPlugins = [ pkgs.vimPlugins.undotree ];
+    };
+
     # A typical setup with language extras, their tools, extra parsers and an
     # inline config override.
     extras = {
