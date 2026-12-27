@@ -93,6 +93,19 @@ let
     # Out-of-the-box setup: no options besides enable.
     default = { };
 
+    # A user-provided plugin package added through extraPlugins.
+    extra-plugins = {
+      extraPlugins = [ pkgs.vimPlugins.undotree ];
+    };
+
+    # An extraPlugins package that configFiles also names as a user plugin.
+    extra-plugins-user-spec = {
+      configFiles = ./config-files;
+      extraPlugins = [
+        (pkgs.vimPlugins.vim-fugitive.overrideAttrs { postInstall = "touch $out/e2e-extra-plugin"; })
+      ];
+    };
+
     # A typical setup with language extras, their tools, extra parsers and an
     # inline config override.
     extras = {
